@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Den Dreh raus</title>
+<meta name="description" content="Den 3x3-Zauberwürfel lösen lernen: 45 kleine Lektionen mit drehbarem 3D-Würfel, Übungen, Lösungshilfe für den eigenen Würfel und Timer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Rubik;font-weight:400;font-display:swap;src:url(rubik-400.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(rubik-500.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:700;font-display:swap;src:url(rubik-700.woff2) format("woff2")}
+@font-face{font-family:Rubik;font-weight:800;font-display:swap;src:url(rubik-800.woff2) format("woff2")}
+:root{color-scheme:light dark;--Y:#ffd400;--O:#ff6a13;--G:#00a84f;--W:#f7f7f5;--R:#e01a2f;--B:#1257f0;--pl:#141416;--pl2:#3b3b41;--bg:light-dark(#ffd400,#2b2300);--ink:light-dark(#16130a,#ffe262)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-c=blue]{--bg:light-dark(#0b4fe0,#061a4e);--ink:light-dark(#fff,#dce6ff)}
+[data-c=white]{--bg:light-dark(#fff,#19191c);--ink:light-dark(#121214,#f4f4f5)}
+[data-c=red]{--bg:light-dark(#d1142a,#3f050c);--ink:light-dark(#fff,#ffdde0)}
+[data-c=green]{--bg:light-dark(#007f3b,#002e18);--ink:light-dark(#fff,#d2f7e0)}
+[data-c=orange]{--bg:light-dark(#ff6a13,#3b1600);--ink:light-dark(#180a02,#ffd9bf)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Rubik,system-ui,sans-serif;transition:background-color .35s,color .35s;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1{font-weight:800;font-size:clamp(32px,3.6vw,50px);line-height:1.05;letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 16px;max-width:58ch;text-wrap:pretty}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-c="yellow">
+<style>
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.12fr) minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(16px,3vw)}
+header strong{font-weight:800;font-size:20px;letter-spacing:-.01em;white-space:nowrap}
+nav{display:flex;gap:4px;background:var(--pl);padding:5px;border-radius:14px}
+nav button{min-height:44px;padding:0 18px;border-radius:10px;color:#fff;font-weight:500}
+nav button[aria-current=page]{background:var(--W);color:#141416}
+nav button:focus-visible{outline-offset:-3px;outline-color:#fff}
+#stage{position:relative;min-height:0;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-6px}
+#tools{position:absolute;left:max(16px,3vw);bottom:18px;display:flex;gap:4px;background:var(--pl);padding:5px;border-radius:13px}
+#tools button{width:44px;height:44px;border-radius:9px;color:#fff;display:grid;place-items:center}
+#tools button[aria-pressed=true]{background:var(--W);color:#141416}#tools button:disabled{opacity:.35;cursor:default}
+#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#panel{overflow-y:auto;padding:clamp(8px,4vh,56px) max(16px,3vw) 28px 8px;display:flex;flex-direction:column}
+@media(max-width:699px){#app{display:block;height:auto;padding-bottom:78px}header{padding:10px 16px 4px}
+ nav{position:fixed;z-index:5;left:10px;right:10px;bottom:10px}nav button{flex:1;padding:0 4px;font-size:15px}
+ #stage{position:sticky;top:0;height:35svh;min-height:220px;z-index:2;background:var(--bg);transition:background-color .35s}#tools{left:auto;right:12px;bottom:auto;top:6px;flex-direction:column}#tools button{width:40px;height:40px}
+ #panel{overflow:visible;padding:10px 16px 24px}body{font-size:16px}h1{font-size:32px}}
+</style>
+<div id="app">
+<header><strong>Den Dreh raus</strong>
+<nav id="tabs" aria-label="Bereiche"><button data-m="learn" aria-current="page">Lernen</button><button data-m="solve">Lösen</button><button data-m="cases">Fälle</button><button data-m="timer">Timer</button></nav></header>
+<section id="stage" aria-label="3D-Würfel"><canvas id="cv" tabindex="0" aria-label="Drehbarer Würfel. Tasten R L U D F B drehen, mit Umschalttaste gegen den Uhrzeigersinn."></canvas>
+<div id="tools">
+<button id="tView" title="Ansicht zurücksetzen" aria-label="Ansicht zurücksetzen"><svg viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg></button>
+<button id="tUndo" title="Letzten Zug zurücknehmen" aria-label="Letzten Zug zurücknehmen"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+<button id="tLet" title="Buchstaben zeigen" aria-label="Buchstaben auf den Seiten zeigen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 20 12 4l6 16M8.300 14h7.400"/></svg></button>
+<button id="tSnd" title="Ton" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>
+</div></section>
+<style>
+.top{display:flex;align-items:center;gap:14px;margin-bottom:clamp(16px,4vh,38px)}
+.mini{width:58px;height:58px;padding:5px;border-radius:13px;background:var(--pl);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:3px;flex:none}
+.mini i{border-radius:4px;background:var(--pl2)}.mini i.now{box-shadow:inset 0 0 0 3px #fff}
+.top b{display:block;font-weight:700;line-height:1.25}.top span{line-height:1.3}
+.tag{font-style:normal;font-weight:700;margin-left:auto;background:var(--ink);color:var(--bg);padding:7px 13px;border-radius:10px}
+.rounds{display:flex;gap:4px;background:var(--pl);padding:5px;border-radius:11px;width:fit-content;margin:0 0 14px}.rounds i{width:26px;height:26px;border-radius:7px;background:var(--pl2)}.rounds i.on{background:var(--G)}
+.btn{min-height:50px;padding:0 22px;border-radius:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:inset 0 0 0 2.500px var(--ink)}
+.btn.p{background:var(--ink);color:var(--bg)}.btn:active{transform:translateY(2px)}.btn.s{min-height:44px;padding:0 15px;font-weight:500;box-shadow:inset 0 0 0 1.500px var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.foot{margin-top:auto;padding-top:26px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.seg{display:inline-flex;gap:4px;background:var(--pl);padding:5px;border-radius:13px;margin:0 0 12px;max-width:100%;flex-wrap:wrap;align-self:flex-start}
+.seg button{min-height:44px;padding:0 14px;border-radius:9px;color:#fff;font-weight:500}.seg button[aria-pressed=true]{background:var(--W);color:#141416}
+.strip{display:flex;flex-wrap:wrap;gap:4px;background:var(--pl);padding:6px;border-radius:15px;width:fit-content;max-width:100%}
+.strip button{width:50px;height:50px;border-radius:10px;background:var(--pl2);color:#fff;font-weight:700;font-size:20px;cursor:default;transition:background-color .15s}
+.strip button.ok{background:var(--G);color:#fff}.strip button.now{background:var(--W);color:#141416;cursor:pointer;box-shadow:inset 0 0 0 4px var(--Y)}
+.strip.long button{width:40px;height:40px;font-size:17px;border-radius:8px}
+.strip button.bad{animation:bad .4s;background:var(--R);color:#fff}@keyframes bad{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.say{min-height:52px;margin:12px 0 4px;font-weight:500;max-width:52ch}
+.call{width:150px;height:150px;border-radius:28px;background:var(--pl);padding:9px;margin-bottom:6px}.call b{display:grid;place-items:center;height:100%;border-radius:21px;background:var(--W);color:#141416;font-weight:800;font-size:68px}
+.ans{display:grid;gap:8px;max-width:420px}.ans .btn{justify-content:flex-start}.ans .btn.right{background:var(--ink);color:var(--bg)}
+.list{margin:0 0 16px;padding:0;list-style:none;max-width:56ch}.list li{padding:11px 0;border-top:1.500px solid currentColor}
+</style>
+<section id="panel" aria-label="Anleitung"><h1>Dreh den Würfel</h1><p>Wisch über den Würfel, und die Ebene folgt deinem Finger. Wisch daneben, und du siehst ihn von einer anderen Seite.</p></section>
+</div>
+<style>
+dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:100%;height:100%;color:#fff}
+dialog::backdrop{background:#0d0d0f}
+.map{min-height:100%;display:flex;flex-wrap:wrap;gap:clamp(18px,4vw,56px);align-items:center;justify-content:center;padding:24px 16px 96px;align-content:center}
+.map p{margin:0 0 14px;font-size:16px}.map h2{font-size:26px;font-weight:800;margin:0 0 5px;line-height:1.1}.map section{width:min(340px,100%)}
+.face{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:#141416;border-radius:26px;padding:11px;box-shadow:0 0 0 1.500px #ffffff2e}
+.face button{aspect-ratio:1;border-radius:18px;background:#3b3b41;color:#fff;font-weight:500;font-size:clamp(13px,3.6vw,15px);line-height:1.15;padding:8px;text-align:left;display:flex;align-items:flex-end;hyphens:auto}
+.face button.now{box-shadow:inset 0 0 0 4px #fff}.face button.d{font-weight:700}.face button:focus-visible{outline-color:#fff}
+.face button.flip{animation:flip .8s .25s both}@keyframes flip{0%{transform:rotateY(180deg);background:#3b3b41}100%{transform:none}}
+#mapX{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#141416;box-shadow:none;white-space:nowrap}
+#burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}#burst i{position:absolute;width:26px;height:26px;border-radius:7px;border:3px solid #141416}
+</style>
+<dialog id="map" aria-label="Alle Lektionen"></dialog><div id="burst" aria-hidden="true"></div>
+<style>
+.stages{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;background:var(--pl);padding:6px;border-radius:13px;margin-bottom:22px;max-width:520px}
+.stages i{height:24px;border-radius:6px;background:var(--pl2)}.stages i.now{box-shadow:inset 0 0 0 3px #fff}
+.scr{font-weight:700;font-size:clamp(19px,1.9vw,25px);line-height:1.45;letter-spacing:.01em;word-spacing:.32em;max-width:none}
+.pal{display:grid;grid-template-columns:repeat(6,minmax(0,62px));gap:4px;background:var(--pl);padding:6px;border-radius:15px;width:fit-content;max-width:100%;margin-bottom:14px}
+.pal button{aspect-ratio:1;width:62px;max-width:100%;border-radius:10px;color:#141416;font-weight:700}.pal button[aria-pressed=true]{box-shadow:inset 0 0 0 4px #141416,0 0 0 3px #fff}
+.err{font-weight:700}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:6px 0 22px}
+.cases button{background:var(--pl);color:#fff;border-radius:15px;padding:9px 8px 8px;font-size:14px;font-weight:500;line-height:1.2;text-align:center}
+.cases button svg{display:block;width:74px;height:74px;margin:0 auto 7px}.cases button small{display:block;font-size:13px;font-weight:400;opacity:.8}
+.cases button[aria-current=true]{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--ink)}.cases button.k2{background:#006b32}.cases button.k1{background:#7a4a00}
+h2{font-size:21px;font-weight:700;margin:20px 0 8px;line-height:1.2}
+input[type=range]{width:min(360px,100%);height:44px;accent-color:var(--ink)}
+.bpm{font-weight:800;font-size:64px;line-height:1;margin:0}.bpm small{font-size:18px;font-weight:500}
+.clock{display:block;width:100%;text-align:left;font-weight:800;font-size:clamp(76px,11vw,168px);line-height:1;letter-spacing:-.04em;padding:18px 0;user-select:none;-webkit-user-select:none;touch-action:none;font-variant-numeric:tabular-nums;border-radius:20px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 14px;max-width:560px}.nums div{border-top:2px solid var(--ink);padding-top:6px;font-size:15px}.nums b{display:block;font-size:clamp(20px,2vw,27px);line-height:1.2;font-weight:700}
+#plot{display:block;width:100%;height:150px;overflow:visible}
+.times{margin:0;padding:0;list-style:none}.times li{display:flex;align-items:center;gap:8px;border-top:1.500px solid color-mix(in srgb,currentColor 40%,transparent);padding:4px 0}.times b{min-width:82px;font-size:19px}.times span{flex:1;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.times button{min-height:44px;min-width:44px;border-radius:9px;font-size:15px}.times button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chk{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--ink)}
+body.run header,body.run #stage,body.run #panel>:not(.clock){visibility:hidden}body.run nav{visibility:hidden}
+body.run .clock{position:fixed;inset:0;text-align:center;font-size:clamp(90px,24vw,330px);z-index:9;border-radius:0}
+@media(max-width:699px){.strip button{width:46px;height:46px}.strip.long button,.strip.mid button{width:38px;height:38px;font-size:17px}.say{min-height:44px}.nums{gap:8px}.nums div{font-size:14px}.foot{padding-top:16px}.top{margin-bottom:14px}.mini{width:50px;height:50px}.times span{display:none}.times b{flex:1}.cases{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+ body[data-m=timer] #stage{height:26svh;min-height:180px;position:relative}.call{width:112px;height:112px}.call b{font-size:52px}}
+</style>
+<script src="three.min.js"></script>
+<script src="cube.js"></script><script src="algs.js"></script><script src="lessons.js"></script><script src="view3d.js"></script><script src="app.js"></script>
+</body></html>
